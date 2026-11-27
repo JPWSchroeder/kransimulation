@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12304d">
+<title>Kranlabor – Mechanische Hubarbeit</title>
+<style>
+:root{--ink:#19334b;--muted:#60758a;--edge:#dce7ee;--bg:#f4f7fa;--white:#fff;--blue:#2565ce;--blue-d:#194f9f;--mint:#19a78f;--mint-light:#e6f8f3;--amber:#f4b63b;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+button,input{font:inherit}button{cursor:pointer}
+.shell{max-width:1390px;padding:23px 22px 55px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:800;color:#247e88;margin-bottom:5px}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.14;letter-spacing:-.045em;margin:0 0 7px}h2{margin:0;font-size:16px;letter-spacing:-.017em}
+p{margin:0}.subtitle{font-size:14px;color:var(--muted)}
+.chapter{border:1px solid #bddbd9;color:#217d78;border-radius:999px;background:#e7f7f3;padding:9px 13px;font-size:12px;font-weight:800;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,.85fr);gap:17px;align-items:stretch}
+.scene-card,.readout-card,.control-card,.journal-card{background:var(--white);border:1px solid var(--edge);box-shadow:0 4px 20px #1b3d5910;border-radius:var(--radius)}
+.scene-card{overflow:hidden;min-width:0}
+.scene-bar{height:51px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;border-bottom:1px solid #eaf0f4}
+.status{display:flex;align-items:center;gap:7px;color:#64798a;font-size:12px;font-weight:700}
+.status-dot{width:8px;height:8px;border-radius:100%;background:#95aaba}.status-dot.active{background:#17a387;box-shadow:0 0 0 4px #e0f6ed}
+.scene-svg{width:100%;height:auto;display:block;background:#eaf4fc;user-select:none}
+.stage-bottom{height:38px;background:#f8fafb;border-top:1px solid #e7edf1;padding:10px 20px;display:flex;justify-content:space-between;color:#64798a;font-size:12px}
+.metrics{display:flex;flex-direction:column;gap:12px}.metric{background:#fff;border:1px solid var(--edge);border-radius:var(--radius);padding:22px 20px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px;box-shadow:0 4px 20px #1b3d5910;min-height:125px}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.metric-name{font-size:14px;font-weight:800}.pill{font-size:12px;font-weight:800;color:#2364b6;background:#eaf3ff;border-radius:8px;padding:5px 8px}.unit{font-size:18px;font-weight:750;color:#718596}.value{font-size:clamp(25px,3.1vw,39px);font-weight:800;letter-spacing:-.06em;white-space:nowrap}
+.metric.nm{background:linear-gradient(130deg,#f1faf7,#e7f8f1);border-color:#c5eadb}.metric.nm .pill{color:#187b67;background:#d6f2e7}.metric.nm .unit{color:#328778}.metric.nm .value{color:#167b69}
+.instructions{display:flex;align-items:center;gap:9px;color:#60758a;font-size:12px;padding:4px 2px 0;line-height:1.4}.tip-icon{width:22px;height:22px;border-radius:50%;background:#e7f1ff;color:#2f69be;display:grid;place-items:center;font-weight:900;flex:none}
+.control-card{margin-top:17px;padding:21px 22px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(210px,.72fr) minmax(215px,.85fr);gap:24px;align-items:center}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.105em;text-transform:uppercase;color:#7b8b9b;margin-bottom:10px}.control-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}.control-title{font-weight:750;font-size:16px}.current{background:#eaf3ff;border:1px solid #cfe2ff;color:#2059ae;padding:7px 11px;border-radius:10px;font-weight:850;font-size:16px;min-width:80px;text-align:center}
+.range{width:100%;accent-color:#286bd0;cursor:pointer}.ticks{display:flex;justify-content:space-between;color:#92a1ae;font-size:11px;margin-top:3px}.floor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.floor{height:46px;border:1px solid #d4e1eb;border-radius:11px;background:#f8fafc;color:#4f6780;font-size:17px;font-weight:800;transition:.16s}.floor:hover{border-color:#77a5eb}.floor[aria-pressed=true]{background:#2565ce;color:white;border-color:#2565ce;box-shadow:0 4px 12px #2365c832}.floor:disabled,.range:disabled{opacity:.55;cursor:not-allowed}
+.floor-note{margin-top:10px;font-size:12px;color:#677d8d}.action-set{display:flex;gap:9px}.primary{height:50px;min-width:126px;flex:1;border:none;border-radius:11px;background:#2565ce;color:#fff;font-weight:850;display:flex;gap:9px;justify-content:center;align-items:center;box-shadow:0 5px 14px #2565ce28}.primary:hover{background:#1e55b4}.primary:focus-visible,.secondary:focus-visible,.floor:focus-visible,.range:focus-visible{outline:3px solid #8ab9fb;outline-offset:3px}.secondary{height:50px;min-width:49px;padding:0 12px;border:1px solid #d6e3ec;border-radius:11px;background:#f8fbfd;color:#4b6176;font-weight:750}.secondary:hover{background:#eaf1f7}.button-symbol{font-size:18px;line-height:1}
+.action-caption{font-size:11px;color:#77899c;margin-top:10px;line-height:1.35}
+.prediction-card{margin-top:17px;padding:22px}.prediction-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.prediction-switch{display:flex;align-items:center;gap:10px;font-weight:750}.prediction-card input[type=checkbox]{width:19px;height:19px;accent-color:#2565ce}.prediction-body{margin-top:17px}.prediction-layout{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.prediction-field{display:flex;flex-direction:column;gap:6px}.prediction-field label{font-size:12px;font-weight:800;color:#516a80}.prediction-field input,.prediction-field select{height:43px;border:1px solid #cddde9;border-radius:10px;padding:8px 11px;background:white;color:#19334b;width:100%}.prediction-field input:disabled{background:#edf3f8;color:#6b8091}.prediction-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}.prediction-msg{font-size:13px;font-weight:650;color:#506b80;line-height:1.5}.prediction-msg.error{color:#b34a3c}.prediction-msg.good{color:#11836a}.prediction-hint{font-size:12px;color:#718596;margin-top:10px;line-height:1.5}.prediction-celebrate{font-size:20px;animation:pop .65s ease-in-out}@keyframes pop{0%{transform:scale(.7);opacity:0}55%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}@media(max-width:680px){.prediction-layout{grid-template-columns:1fr}.prediction-card{padding:16px}}.journal-card{margin-top:17px;padding:20px 22px 18px}.journal-top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:7px}.journal-actions{display:flex;gap:8px;align-items:center}.small-btn{padding:9px 12px;border-radius:9px;border:1px solid #d7e4ec;background:#fff;color:#4a657b;font-size:12px;font-weight:750;white-space:nowrap}.small-btn:hover:not(:disabled){background:#edf5fb}.small-btn:disabled{opacity:.4;cursor:not-allowed}.save-btn{background:#e7f6f1;color:#137d68;border-color:#c2e9dc}
+.journal-explain{color:#6c8294;font-size:12px;margin:0 0 12px}.table-wrap{overflow:auto;border:1px solid #e2eaf0;border-radius:11px}table{width:100%;border-collapse:collapse;text-align:left;min-width:520px}thead{background:#f4f7fa;color:#667a8e;font-size:11px}th{padding:11px 13px;font-weight:800}td{padding:11px 13px;border-top:1px solid #edf1f4;font-size:13px}tbody tr:nth-child(even){background:#fafcfd}.empty{text-align:center!important;color:#92a2af;padding:20px!important}.foot{margin-top:13px;color:#7c8d9c;font-size:12px;line-height:1.5}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1020px){.workspace{grid-template-columns:1fr}.metrics{display:grid;grid-template-columns:repeat(3,1fr)}.metric{min-height:116px;padding:16px;gap:10px}.value{font-size:clamp(23px,3.8vw,34px)}.control-card{grid-template-columns:1fr 1fr}.actions-box{grid-column:span 2}}
+@media(max-width:680px){.shell{padding:14px 11px 35px}.top{align-items:flex-start}.chapter{display:none}.scene-bar{padding:0 13px}.stage-bottom{height:auto;padding:8px 12px;font-size:10px}.metrics{gap:7px}.metric{padding:12px 9px;min-height:105px;border-radius:13px}.metric-name{font-size:11px}.pill{font-size:10px;padding:3px 4px}.value{font-size:clamp(17px,4.3vw,28px);letter-spacing:-.05em}.unit{font-size:12px}.instructions{grid-column:1/-1}.control-card{grid-template-columns:1fr;gap:23px;padding:17px}.actions-box{grid-column:auto}.journal-card{padding:16px 12px}.journal-top{align-items:flex-start;flex-direction:column}.journal-actions{width:100%;flex-wrap:wrap}.subtitle{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:0s!important}}
+.confetti-piece{position:fixed;top:-24px;width:10px;height:15px;border-radius:2px;z-index:100;pointer-events:none;animation:confettiFall 2.4s ease-in forwards}@keyframes confettiFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(750deg);opacity:0}}
+
+/* Kompakte Darstellung: gleiche Schriftgrößen und unveränderte Krangrafik */
+.shell{padding:14px 18px 25px}
+.top{margin-bottom:11px;gap:0}
+.top h1{margin:0}
+.workspace{gap:12px}
+.scene-bar{height:43px;padding:0 16px}
+.side-panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+.metrics{flex:1;min-height:0;gap:10px}
+.metric{min-height:100px;padding:12px 15px;gap:7px;border-radius:14px}
+.metric-top{gap:6px}
+.pill{padding:4px 7px}
+.control-card{margin:0;padding:13px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 13px;align-items:center;border-radius:14px}
+.control-head{margin-bottom:8px;gap:6px}
+.current{padding:4px 7px;min-width:0;border-radius:8px}
+.floor-grid{gap:5px}
+.floor{height:40px;border-radius:8px}
+.floor-note{margin-top:5px}
+.actions-box{grid-column:1/-1}
+.action-set{gap:7px}
+.primary,.secondary{height:40px;border-radius:9px;min-width:0}
+.secondary{min-width:42px;padding:0 10px}
+.action-caption{display:none}
+.prediction-card{margin-top:12px;padding:13px 16px}
+.prediction-body{margin-top:12px}
+.prediction-layout{gap:9px}
+.prediction-field{gap:4px}
+.prediction-field input,.prediction-field select{height:40px;padding:6px 9px}
+.prediction-actions{gap:9px;margin-top:10px}
+.prediction-top{gap:8px}
+.journal-card{margin-top:12px;padding:13px 16px 14px}
+.journal-top{margin-bottom:9px}
+.journal-actions{gap:6px}
+.small-btn{padding:7px 10px;border-radius:8px}
+.table-wrap{border-radius:8px}
+th,td{padding:8px 11px}
+.empty{padding:13px!important}
+.detail-note{margin-top:9px;color:#64798a;font-size:12px;line-height:1.5}
+.detail-note summary{cursor:pointer;display:list-item;width:max-content;max-width:100%;font-weight:650}
+.detail-note p{margin-top:7px;max-width:95ch}
+@media(max-width:1020px){
+  .workspace{grid-template-columns:1fr}
+  .side-panel{gap:10px}
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .metric{min-height:109px;padding:13px 14px;gap:7px}
+  .control-card{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.85fr);gap:14px}
+  .actions-box{grid-column:auto}
+}
+@media(max-width:680px){
+  .shell{padding:12px 10px 25px}
+  .top{margin-bottom:10px}
+  .scene-bar{padding:0 12px}
+  .metrics{gap:7px}
+  .metric{min-height:105px;padding:12px 9px}
+  .control-card{grid-template-columns:1fr;gap:12px;padding:13px}
+  .actions-box{grid-column:auto}
+  .prediction-card{padding:12px}
+  .prediction-layout{grid-template-columns:1fr}
+  .journal-card{padding:12px}
+  .journal-top{gap:9px}
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top"><h1>Wie viel Arbeit verrichtet der Kran?</h1></header>
+  <section class="workspace" aria-label="Kransimulation und Messwerte">
+    <div class="scene-card">
+      <div class="scene-bar"><h2>Die Baustelle</h2><div class="status"><span id="statusDot" class="status-dot"></span><span id="statusLabel" aria-live="polite">Bereit zum Heben</span></div></div>
+      <svg class="scene-svg" viewBox="0 0 740 480" role="img" aria-label="Kran hebt einen veränderbaren Lastblock vor einem Gebäude mit vier Stockwerken an">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9f5fd"/><stop offset="1" stop-color="#f6fbfd"/></linearGradient>
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4e7f5"/><stop offset="1" stop-color="#9fbdd1"/></linearGradient>
+          <linearGradient id="loadPaint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6be58"/><stop offset="1" stop-color="#c78a30"/></linearGradient>
+          <pattern id="bricks" width="44" height="20" patternUnits="userSpaceOnUse"><path d="M0 0H44M0 10H44M22 0V10M0 10V20M44 10V20" stroke="#923948" stroke-width="1.2" opacity=".36" fill="none"/></pattern>
+          <pattern id="groundDashes" width="32" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16l-6 16H-6Z" fill="#e7a097" opacity=".6"/></pattern>
+          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#243e57" flood-opacity=".2"/></filter>
+        </defs>
+        <rect width="740" height="480" fill="url(#sky)"/>
+        <path d="M0 427C75 411 143 421 202 414S354 427 429 411S589 413 740 402V480H0Z" fill="#dbeaf0" opacity=".72"/>
+        <g opacity=".54" fill="#c9ddea"><rect x="16" y="332" width="76" height="96" rx="3"/><rect x="89" y="368" width="45" height="60" rx="3"/><rect x="600" y="296" width="120" height="133" rx="3"/></g>
+        <rect x="0" y="429" width="740" height="51" fill="#e2e9e8"/><path d="M0 431H740" stroke="#b7cacc" stroke-width="3"/>
+        <g id="building">
+          <path d="M473 95 L598 65 L723 95 Z" fill="#526b7d" stroke="#344c60" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M491 91 L598 69 L705 91" fill="none" stroke="#8ba2b1" stroke-width="3" opacity=".8"/>
+          <rect x="483" y="95" width="230" height="335" rx="2" fill="#bd5962"/>
+          <rect x="483" y="95" width="230" height="335" fill="url(#bricks)"/>
+          <rect x="483" y="95" width="230" height="15" fill="#95434e"/>
+          <rect x="477" y="93" width="242" height="7" rx="2" fill="#903a48"/>
+          <g font-family="system-ui,sans-serif" font-size="30" text-anchor="middle" font-weight="800">
+            <g id="window4" class="building-floor"><rect x="545" y="110" width="113" height="49" rx="6" fill="#d9ecf6" stroke="#ffffff" stroke-width="4"/><path d="M557 119H646" stroke="#ffffff" opacity=".75"/><text x="602" y="144" fill="#3e7096">4</text></g>
+            <g id="window3" class="building-floor"><rect x="545" y="175" width="113" height="49" rx="6" fill="#d9ecf6" stroke="#ffffff" stroke-width="4"/><path d="M557 184H646" stroke="#ffffff" opacity=".75"/><text x="602" y="209" fill="#3e7096">3</text></g>
+            <g id="window2" class="building-floor"><rect x="545" y="240" width="113" height="49" rx="6" fill="#d9ecf6" stroke="#ffffff" stroke-width="4"/><path d="M557 249H646" stroke="#ffffff" opacity=".75"/><text x="602" y="274" fill="#3e7096">2</text></g>
+            <g id="window1" class="building-floor"><rect x="545" y="305" width="113" height="49" rx="6" fill="#d9ecf6" stroke="#ffffff" stroke-width="4"/><path d="M557 314H646" stroke="#ffffff" opacity=".75"/><text x="602" y="339" fill="#3e7096">1</text></g>
+            <g id="window0"><rect x="545" y="370" width="113" height="49" rx="6" fill="#d9ecf6" stroke="#ffffff" stroke-width="4"/><path d="M557 379H646" stroke="#ffffff" opacity=".75"/><text x="602" y="405" fill="#3e7096">E</text></g>
+          </g>
+          <rect x="486" y="430" width="227" height="5" fill="#75404e" opacity=".45"/>
+        </g>
+        <g font-size="14" font-weight="800" font-family="system-ui,sans-serif" fill="#516e80" text-anchor="end">
+          <path d="M457 95v335" stroke="#c7d8e1" stroke-width="2"/>
+          <g><path d="M452 364h22" stroke="#b6cdd8" stroke-width="2"/><text x="445" y="370">3 m</text></g>
+          <g><path d="M452 299h22" stroke="#b6cdd8" stroke-width="2"/><text x="445" y="305">6 m</text></g>
+          <g><path d="M452 234h22" stroke="#b6cdd8" stroke-width="2"/><text x="445" y="240">9 m</text></g>
+          <g><path d="M452 169h22" stroke="#b6cdd8" stroke-width="2"/><text x="445" y="175">12 m</text></g>
+        </g>
+        <g id="target-guide" opacity=".9"><path id="guideLine" d="M351 299H476" stroke="#17a58f" stroke-width="2.5" stroke-dasharray="6 7"/></g>
+        <g id="crane" filter="url(#shadow)">
+          <rect x="134" y="34" width="36" height="401" fill="#e2a632" stroke="#a16c1c" stroke-width="2"/>
+          <g stroke="#a16c1c" stroke-width="3" fill="none">
+            <path d="M136 40L169 85L136 130L169 175L136 220L169 265L136 310L169 355L136 401L169 430"/>
+            <path d="M170 40L136 85L170 130L136 175L170 220L136 265L170 310L136 355L170 401L136 430"/>
+          </g>
+          <rect x="32" y="40" width="399" height="22" rx="3" fill="#f1b83c" stroke="#a8781d" stroke-width="2"/>
+          <path d="M38 60l22-18 22 18 22-18 22 18 22-18 22 18 22-18 22 18 22-18 22 18 22-18 22 18 22-18 22 18 22-18 22 18" stroke="#946819" stroke-width="4" fill="none"/>
+          <rect x="116" y="15" width="71" height="39" rx="7" fill="#5e839c" stroke="#39596a" stroke-width="2"/>
+          <path d="M125 23h52l-5 19h-43Z" fill="#bde3f6"/><path d="M135 17V11h33v6" stroke="#47667a" stroke-width="4"/>
+          <rect x="110" y="425" width="83" height="17" rx="5" fill="#718b9b"/><rect x="78" y="438" width="147" height="11" rx="4" fill="#405968"/>
+          <circle cx="102" cy="452" r="9" fill="#2c4655"/><circle cx="201" cy="452" r="9" fill="#2c4655"/>
+          <rect x="307" y="43" width="40" height="23" rx="7" fill="#637f92" stroke="#344e5d" stroke-width="2"/>
+          <circle cx="327" cy="54" r="10" fill="#bcd0da" stroke="#405b6e" stroke-width="3"/>
+        </g>
+        <line id="rope" x1="327" y1="67" x2="327" y2="372" stroke="#475d6a" stroke-width="3.2" stroke-linecap="round"/>
+        <g id="hook"><path id="hookShape" d="M327 372 v8 q0 10 10 5" fill="none" stroke="#3d5364" stroke-width="4" stroke-linecap="round"/></g>
+        <g id="cargo" filter="url(#shadow)">
+          <path id="cargoHandle" d="M300 380Q327 350 354 380" fill="none" stroke="#85622d" stroke-width="3"/>
+          <rect id="cargoRect" x="296" y="380" width="62" height="49" rx="4" fill="url(#loadPaint)" stroke="#9f681d" stroke-width="2"/>
+          <path id="cargoSide" d="M348 380v49" stroke="#f9d48b" stroke-width="3" opacity=".65"/>
+          <text id="cargoLabel" x="327" y="409" font-family="system-ui,sans-serif" fill="#6d501d" font-weight="900" text-anchor="middle" font-size="15">30 kg</text>
+        </g>
+        <g font-size="13" font-family="system-ui,sans-serif" fill="#486677"><rect x="19" y="387" width="89" height="32" rx="10" fill="#fff" opacity=".93"/><text x="63" y="407" text-anchor="middle" font-weight="700">BAUSTELLE</text></g>
+      </svg>
+    </div>
+    <aside class="side-panel" aria-label="Messwerte und Steuerung">
+    <div class="metrics" aria-label="Live-Messwerte">
+      <div class="metric"><div class="metric-top"><span class="metric-name">Gewichtskraft</span><span class="pill">F<sub>G</sub></span></div><div><span id="forceValue" class="value" aria-live="polite">294,3</span> <span class="unit">N</span></div></div>
+      <div class="metric"><div class="metric-top"><span class="metric-name">Zurückgelegter Weg</span><span class="pill">Δs</span></div><div><span id="distanceValue" class="value">0,0</span> <span class="unit">m</span></div></div>
+      <div class="metric nm"><div class="metric-top"><span class="metric-name">Hubarbeit</span><span class="pill">W</span></div><div><span id="workValue" class="value">0,0</span> <span class="unit">Nm</span></div></div>
+    </div>
+  <section class="control-card" aria-label="Steuerung">
+    <div class="mass-box"><div class="control-head"><span class="control-title">Masse</span><span id="massLabel" class="current">30 kg</span></div><label class="sr" for="mass">Masse einstellen</label><input class="range" id="mass" type="range" min="0" max="100" step="5" value="30"/><div class="ticks"><span>0 kg</span><span>50 kg</span><span>100 kg</span></div></div>
+    <div class="floor-box"><div class="control-head"><span class="control-title">Stockwerk</span></div><div class="floor-grid" role="group" aria-label="Stockwerk wählen"><button class="floor" data-floor="1" aria-pressed="false">1</button><button class="floor" data-floor="2" aria-pressed="true">2</button><button class="floor" data-floor="3" aria-pressed="false">3</button><button class="floor" data-floor="4" aria-pressed="false">4</button></div><div class="floor-note">Zielhöhe: <strong id="heightLabel">6 m</strong></div></div>
+    <div class="actions-box"><div class="action-set"><button id="play" class="primary" type="button"><span class="button-symbol" id="playIcon">▶</span><span id="playText">Anheben</span></button><button id="reset" class="secondary" type="button" aria-label="Versuch zurücksetzen" title="Zurücksetzen"><span class="button-symbol">↺</span></button></div><div id="actionCaption" class="action-caption">Die Last beginnt am Boden (0 m).</div></div>
+  </section>
+    </aside>
+  </section>
+  <section class="prediction-card scene-card" aria-label="Vorhersage-Modus">
+    <div class="prediction-top"><div><h2>Vorhersage-Modus</h2></div><label class="prediction-switch"><input type="checkbox" id="predictionEnabled"> Vorhersage aktivieren</label></div>
+    <div id="predictionBody" class="prediction-body" hidden>
+      <p class="journal-explain">Wähle die gesuchte Größe. Trage zwei bekannte Werte ein und berechne den fehlenden Wert. Danach prüft der Kran deine Vorhersage.</p>
+      <div class="prediction-layout">
+        <div class="prediction-field"><label for="missingQuantity">Welche Größe ist gesucht?</label><select id="missingQuantity"><option value="work">Hubarbeit W (Nm)</option><option value="force">Gewichtskraft F (N)</option><option value="distance">Weg Δs (m)</option></select></div>
+        <div class="prediction-field"><label id="given1Label" for="given1">Gewichtskraft F (N)</label><input id="given1" inputmode="decimal" type="number" min="0" step="any" value="294.3"></div>
+        <div class="prediction-field"><label id="given2Label" for="given2">Weg Δs (m)</label><input id="given2" inputmode="decimal" type="number" min="0" step="any" value="6"></div>
+      </div>
+      <div class="prediction-actions">
+        <div class="prediction-field" style="min-width:170px"><label id="guessLabel" for="predictionGuess">Deine Vorhersage: W (Nm)</label><input id="predictionGuess" inputmode="decimal" type="number" min="0" step="any" placeholder="Fehlenden Wert eintragen"></div>
+        <button class="primary" id="predictionStart" type="button" style="max-width:240px;align-self:end">▶ Vorhersage prüfen</button>
+        <span id="predictionMessage" class="prediction-msg" aria-live="polite">Berechne den fehlenden Wert und starte den Kran.</span>
+      </div>
+      <details class="detail-note"><summary>Hinweise zu den Eingaben</summary><p>Im Vorhersage-Modus sind alle Gewichtskräfte von 0 bis 981 N und alle Höhen bis 12 m möglich, auch Dezimalwerte. Die Blockgröße wird zur Darstellung auf volle 5 kg abgerundet; gerechnet wird mit dem genauen Wert. Eingabe mit Punkt oder Komma. Bei 0 N ist nur die Hubarbeit 0 Nm eindeutig bestimmbar.</p></details>
+    </div>
+  </section>
+  <section class="journal-card" aria-label="Messprotokoll">
+    <div class="journal-top"><h2>Messprotokoll</h2><div class="journal-actions"><button id="save" class="small-btn save-btn" type="button" disabled>＋ Speichern</button><button id="clear" class="small-btn" type="button" disabled>Löschen</button><button id="export" class="small-btn" type="button" disabled>CSV</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Versuch</th><th>Masse m (kg)</th><th>Kraft F<sub>G</sub> (N)</th><th>Weg Δs (m)</th><th>Arbeit W (Nm)</th></tr></thead><tbody id="records"><tr><td class="empty" colspan="5">Noch keine Messwerte gespeichert.</td></tr></tbody></table></div>
+    <details class="detail-note"><summary>Hinweise zum physikalischen Modell</summary><p>Vereinfachtes Modell: Der Kran hebt gleichmäßig, ohne Reibungsverluste. Die angezeigte Gewichtskraft entspricht dabei der benötigten Hubkraft. Nur die Hubarbeit an der Last wird betrachtet. Alle Daten bleiben lokal in dieser Seite.</p></details>
+  </section>
+</main>
+<script>
+(()=>{
+'use strict';
+const G=9.81, PX_PER_M=65/3, GROUND=429, PULLEY=327, SPEED=2.5;
+const q=id=>document.getElementById(id);
+const format=(x,d=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const formatCompact=x=>x.toLocaleString('de-DE',{maximumFractionDigits:2});
+const state={mass:30,floor:2,targetHeight:6,distance:0,playing:false,done:false,lastFrame:0,raf:0,records:[],saved:false,challenge:null,haltAt:null};
+const floors=[...document.querySelectorAll('.floor')];
+function updateScene(){
+ const m=state.mass,visualMass=Math.floor((m+1e-9)/5)*5,cy=GROUND-state.distance*PX_PER_M;
+ const w=43+visualMass*.7,bh=28+visualMass*.33,x=PULLEY-w/2,y=m===0?cy-13:cy-bh;
+ q('cargo').style.display=m===0?'none':'';
+ for(const [attr,val] of Object.entries({x,y,width:w,height:bh}))q('cargoRect').setAttribute(attr,val);
+ q('cargoSide').setAttribute('d',`M${x+w-8} ${y}v${bh}`);
+ q('cargoHandle').setAttribute('d',`M${x+10} ${y} Q${PULLEY} ${y-25} ${x+w-10} ${y}`);
+ q('cargoLabel').setAttribute('y',y+bh/2+5);q('cargoLabel').textContent=`${formatCompact(m)} kg`;
+ q('rope').setAttribute('y2',m===0?cy-22:y-26);
+ q('hookShape').setAttribute('d',m===0?`M327 ${cy-22}v12q0 13 10 7`:`M327 ${y-26}v12q0 13 10 7`);
+ const ty=GROUND-state.targetHeight*PX_PER_M;q('guideLine').setAttribute('d',`M351 ${ty}H476`);
+ for(let i=1;i<=4;i++){const r=document.querySelector(`#window${i} rect`);r.setAttribute('fill',Math.abs(i*3-state.targetHeight)<1e-7?'#d1f6e8':'#d9ecf6');r.setAttribute('stroke',Math.abs(i*3-state.targetHeight)<1e-7?'#5bcaad':'#fff')}
+}
+function isPrediction(){return q('predictionEnabled').checked}
+function render(){
+ const force=state.mass*G,locked=state.playing||!!state.challenge;
+ q('forceValue').textContent=format(force);
+ q('distanceValue').textContent=format(state.distance);
+ q('workValue').textContent=format(force*state.distance);
+ q('massLabel').textContent=`${formatCompact(state.mass)} kg`;
+ q('heightLabel').textContent=`${formatCompact(state.targetHeight)} m`;
+ q('mass').disabled=locked||(state.distance>0&&!state.done)||isPrediction();
+ for(const button of floors){button.setAttribute('aria-pressed',String(Math.abs(+button.dataset.floor*3-state.targetHeight)<1e-7));button.disabled=locked||(state.distance>0&&!state.done)||isPrediction()}
+ const status=state.playing?'Hebevorgang läuft':state.done?'Ziel erreicht':state.challenge&&state.challenge.failed?'Vorhersage überprüfen':state.distance>0?'Pausiert':'Bereit zum Heben';
+ q('statusLabel').textContent=status;q('statusDot').classList.toggle('active',state.playing||state.done);
+ q('playText').textContent=state.playing?'Pausieren':state.done?'Noch einmal':state.distance>0?'Fortsetzen':'Anheben';
+ q('playIcon').textContent=state.playing?'Ⅱ':'▶';
+ q('play').disabled=isPrediction();
+ q('play').title=isPrediction()?'Im Vorhersage-Modus bitte „Vorhersage prüfen“ verwenden':'';
+ q('actionCaption').textContent=isPrediction()?'Steuere den Kran über den Vorhersage-Modus.':state.done?'Fertig! Du kannst den Messwert übernehmen.':state.playing?'Kraft, Weg und Arbeit verändern sich live.':state.distance>0?'Mit „Fortsetzen“ geht es weiter.':'Die Last beginnt am Boden (0 m).';
+ q('save').disabled=!state.done||state.saved;
+ q('predictionStart').disabled=state.playing;
+ q('missingQuantity').disabled=state.playing;
+ q('given1').disabled=state.playing;q('given2').disabled=state.playing;
+ q('predictionGuess').disabled=state.playing;
+ updateScene();
+}
+function stop(){state.playing=false;cancelAnimationFrame(state.raf);state.lastFrame=0}
+function reset(){stop();state.distance=0;state.done=false;state.saved=false;state.challenge=null;state.haltAt=null;render()}
+function celebrate(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const colors=['#f4b63b','#19a78f','#2565ce','#e96b7d','#8e70d2'];
+ for(let i=0;i<34;i++){
+  const el=document.createElement('span');el.className='confetti-piece';
+  el.style.left=(5+(i*37)%90)+'%';el.style.background=colors[i%colors.length];
+  el.style.animationDelay=(i%9)*.075+'s';document.body.append(el);
+  el.addEventListener('animationend',()=>el.remove(),{once:true});
+ }
+}
+function feedback(msg,kind=''){q('predictionMessage').className='prediction-msg '+kind;q('predictionMessage').textContent=msg}
+function tick(timestamp){
+ if(!state.playing)return;
+ if(!state.lastFrame)state.lastFrame=timestamp;
+ const dt=Math.min((timestamp-state.lastFrame)/1000,.07);state.lastFrame=timestamp;
+ const max=state.targetHeight;
+ const target=state.haltAt===null?max:Math.min(max,state.haltAt);
+ state.distance=Math.min(target,state.distance+SPEED*dt);
+ if(state.distance>=target-.00001){
+   state.distance=target;stop();
+   if(state.challenge&&!state.challenge.correct){
+     state.challenge.failed=true;
+     feedback('✕ Noch nicht richtig. Der Kran hält bei deiner Vorhersage an. Überprüfe deine Rechnung und versuche es erneut.','error');
+   }else{
+     state.distance=max;state.done=true;
+     if(state.challenge){feedback('🎉 Richtig! Deine Vorhersage stimmt. Der Kran hat sein Ziel erreicht!','good');celebrate();}
+   }
+ }
+ render();if(state.playing)state.raf=requestAnimationFrame(tick);
+}
+function startAnimation(){state.playing=true;state.lastFrame=0;render();state.raf=requestAnimationFrame(tick)}
+q('play').addEventListener('click',()=>{if(isPrediction())return;if(state.playing){stop();render();return}if(state.done)reset();startAnimation()});
+q('reset').addEventListener('click',()=>{reset();if(isPrediction())feedback('Berechne den fehlenden Wert und starte den Kran.')});
+q('mass').addEventListener('input',e=>{if(state.playing)return;state.mass=+e.target.value;reset()});
+floors.forEach(b=>b.addEventListener('click',()=>{if(state.playing)return;state.floor=+b.dataset.floor;state.targetHeight=state.floor*3;reset()}));
+function syncMode(){
+ const mode=q('missingQuantity').value;
+ const labels={work:['Gewichtskraft F (N)','Weg Δs (m)','Hubarbeit W (Nm)'],force:['Weg Δs (m)','Hubarbeit W (Nm)','Gewichtskraft F (N)'],distance:['Gewichtskraft F (N)','Hubarbeit W (Nm)','Weg Δs (m)']};
+ const [l1,l2,l3]=labels[mode];
+ q('given1Label').textContent=l1;q('given2Label').textContent=l2;q('guessLabel').textContent='Deine Vorhersage: '+l3;
+ const f=state.mass*G,s=state.targetHeight,w=f*s;
+ q('given1').value=mode==='force'?s:f;
+ q('given2').value=mode==='work'?s:w;
+ q('predictionGuess').value='';q('predictionGuess').placeholder='Wert eintragen';
+ reset();feedback('Berechne den fehlenden Wert und starte den Kran.');
+}
+q('predictionEnabled').addEventListener('change',()=>{q('predictionBody').hidden=!isPrediction();syncMode();render()});
+q('missingQuantity').addEventListener('change',syncMode);
+function parseValue(id){const v=q(id).value.trim().replace(',','.');return v===''?NaN:Number(v)}
+function nearly(a,b,tol=.06){return Math.abs(a-b)<=tol}
+q('predictionStart').addEventListener('click',()=>{
+ if(state.playing)return;
+ const mode=q('missingQuantity').value,a=parseValue('given1'),b=parseValue('given2'),guess=parseValue('predictionGuess');
+ if(![a,b,guess].every(Number.isFinite)||a<0||b<0||guess<0){feedback('Bitte alle drei Felder mit nichtnegativen Zahlen ausfüllen.','error');return}
+ let force,dist,work;
+ if(mode==='work'){force=a;dist=b;work=force*dist}
+ else if(mode==='force'){dist=a;work=b;force=dist===0?NaN:work/dist}
+ else {force=a;work=b;dist=force===0?NaN:work/force}
+ if(!Number.isFinite(force)||!Number.isFinite(dist)){feedback('Bei einer Null im Nenner lässt sich die gesuchte Größe nicht eindeutig bestimmen. Verwende hier positive bekannte Werte.','error');return}
+ const mass=force/G;
+ if(force<0||force>981+1e-8||dist<=0||dist>12+1e-8){
+ feedback('Die Simulation unterstützt Gewichtskräfte von 0 bis 981 N und Hubhöhen über 0 bis 12 m.','error');return}
+ // Physikalische Eingabewerte bleiben exakt; nur die sichtbare Blockgröße wird abgerundet.
+ reset();state.mass=Math.min(100,mass);state.targetHeight=Math.min(12,dist);
+ state.floor=Math.min(4,Math.max(1,Math.ceil(dist/3)));
+ const correctValue=mode==='work'?work:mode==='force'?force:dist;
+ const correct=nearly(guess,correctValue,.11);
+ let haltAt=null;
+ if(!correct){
+   // Interpret the predicted work, force or distance as a provisional lifting distance.
+   // A force prediction is tested against the work that force would imply over the target height.
+   if(mode==='work')haltAt=force===0?0:guess/force;
+   else if(mode==='distance')haltAt=guess;
+   else haltAt=force===0?0:guess/force*dist;
+   haltAt=Math.max(0,Math.min(dist,haltAt));
+   // A wrong prediction of zero or a prediction exceeding the destination has no interior crossing.
+   // In that case the crane stops at the start or at the target, and feedback explains the mismatch.
+ }
+ state.challenge={mode,correct,failed:false};state.haltAt=correct?null:haltAt;
+ feedback('Der Kran überprüft deine Vorhersage …');
+ if(!correct&&haltAt<=.00001){state.challenge.failed=true;feedback('✕ Deine Vorhersage passt noch nicht. Der Kran bleibt am Boden. Versuche es erneut.','error');render();return}
+ startAnimation();
+});
+function updateRecords(){
+ q('records').innerHTML=state.records.length?state.records.map((r,i)=>`<tr><td>${i+1}</td><td>${r.mass}</td><td>${format(r.force)}</td><td>${format(r.distance)}</td><td><strong>${format(r.work)}</strong></td></tr>`).join(''):'<tr><td class="empty" colspan="5">Noch keine Messwerte gespeichert.</td></tr>';
+ q('clear').disabled=q('export').disabled=state.records.length===0;
+}
+q('save').addEventListener('click',()=>{if(!state.done||state.saved)return;state.records.push({mass:state.mass,force:state.mass*G,distance:state.distance,work:state.mass*G*state.distance});state.saved=true;render();updateRecords()});
+q('clear').addEventListener('click',()=>{state.records=[];state.saved=false;updateRecords();render()});
+q('export').addEventListener('click',()=>{
+ const header='Versuch;Masse (kg);Gewichtskraft (N);Weg Δs (m);Hubarbeit (Nm)';
+ const lines=state.records.map((r,i)=>[i+1,r.mass,format(r.force),format(r.distance),format(r.work)].join(';'));
+ const csv='\uFEFF'+[header,...lines].join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='hubarbeit_messwerte.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
+render();
+})();
+</script>
+</body>
+</html>
